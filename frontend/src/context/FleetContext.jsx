@@ -240,9 +240,14 @@ export const FleetProvider = ({ children }) => {
       const payload = {
         registrationNumber: vehicle.regNumber.toUpperCase(),
         name: vehicle.nameModel,
-        type: vehicle.type,
+        vehicleType: vehicle.type,
         maxLoadCapacity: vehicle.maxLoadCapacity,
+        odometer: vehicle.currentOdometer || 0,
         acquisitionCost: vehicle.acquisitionCost,
+        status: vehicle.status === 'Available' ? 'AVAILABLE' :
+                vehicle.status === 'On Trip' ? 'ON_TRIP' :
+                vehicle.status === 'In Shop' ? 'IN_SHOP' :
+                vehicle.status === 'Retired' ? 'RETIRED' : 'AVAILABLE',
         region: vehicle.region
       };
       await apiService.vehicles.create(payload);
