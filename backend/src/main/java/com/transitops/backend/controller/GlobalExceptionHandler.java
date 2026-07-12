@@ -31,6 +31,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(message));
     }
 
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex) {
+        String msg = ex.getMostSpecificCause().getMessage();
+        if (msg != null && (msg.contains("unique") || msg.contains("violates unique constraint"))) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error("Unique constraint violation: resource already exists."));
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error("Database constraint violation."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneral(Exception ex) {
         // Do not expose stack traces or internal details
